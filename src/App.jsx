@@ -14,8 +14,8 @@ function App() {
         <Route path="/quem-somos" element={<AboutPage />} />
         <Route path="/areas-de-intervencao" element={<WorkPage />} />
         <Route path="/contactos" element={<ContactsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

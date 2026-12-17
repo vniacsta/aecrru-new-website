@@ -1,78 +1,152 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import GalleryModal from "../components/GalleryModal";
-import PageIntro from "../components/PageIntro";
-import WorkSection from "../components/WorkSection";
-import { workSections } from "../data/siteData";
+import { ChevronRightIcon } from "../components/icons";
+import { workSections } from "../data/site";
+import "./WorkPage.css";
+
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function WorkPage() {
-  const [activeModal, setActiveModal] = useState(null);
+  const [searchParams] = useSearchParams();
+  const area = searchParams.get("area");
+  const sectionRefs = useRef({});
+  const [activeId, setActiveId] = useState(null);
   const [galleryIndex, setGalleryIndex] = useState(0);
-  const activeGallery = workSections.find((section) => section.id === activeModal);
-  const introMedia = `${import.meta.env.BASE_URL}media/work-type-4/type4-05.jpg`;
+  const activeGallery = workSections.find((section) => section.id === activeId);
 
   useEffect(() => {
-    document.body.style.overflow = activeGallery ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [activeGallery]);
+    if (!area) {
+      return undefined;
+    }
 
-  useEffect(() => {
+    const element = sectionRefs.current[area];
+    if (!element) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      element.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
+    }, 80);
+
+    return () => window.clearTimeout(timer);
+  }, [area]);
+
+  const scrollToArea = (id) => {
+    const element = sectionRefs.current[id];
+    if (element) {
+      element.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  };
+
+  const openGallery = (section) => {
     setGalleryIndex(0);
-  }, [activeModal]);
-
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (!activeGallery) {
-        return;
-      }
-
-      if (event.key === "Escape") {
-        setActiveModal(null);
-      }
-
-      if (event.key === "ArrowRight") {
-        setGalleryIndex((current) => (current + 1) % activeGallery.images.length);
-      }
-
-      if (event.key === "ArrowLeft") {
-        setGalleryIndex(
-          (current) =>
-            (current - 1 + activeGallery.images.length) % activeGallery.images.length,
-        );
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeGallery]);
+    setActiveId(section.id);
+  };
 
   return (
     <>
-      <PageIntro
-        eyebrow="Áreas de Intervenção"
-        title="Portefólio visual organizado por especialidade."
-        text="Em vez de concentrar toda a navegação numa só página, cada frente de trabalho ganha mais contexto, leitura e foco visual."
-        media={introMedia}
-      />
+      <section className="work-hero" aria-labelledby="work-title">
+        <div className="work-hero__copy">
+          <p className="eyebrow">Áreas de intervenção</p>
+          <h1 id="work-title" className="type-hero">
+            Quatro frentes.
+            <br />
+            Um mesmo padrão.
+          </h1>
+          <p className="type-lead work-hero__lead">
+            Construção, espaços públicos, residenciais e reabilitação — cada
+            projeto conduzido com rigor, do primeiro ao último detalhe.
+          </p>
 
-      <WorkSection sections={workSections} onOpenGallery={setActiveModal} />
+          <nav className="area-chips" aria-label="Saltar para uma área">
+            {workSections.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                className="chip"
+                onClick={() => scrollToArea(section.id)}
+              >
+                {section.chipTitle}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </section>
+
+      {workSections.map((section, i) => {
+        const isDark = section.id === "workType3";
+        const isParchment =
+          section.id === "workType1" || section.id === "workType4";
+        const tone = isDark
+          ? "tile--dark work-area--dark"
+          : isParchment
+            ? "tile--parchment"
+            : "work-area--white";
+        const reverse = i % 2 === 1;
+        const count = section.gallery.length;
+        const cover = section.gallery[0];
+
+        return (
+          <section
+            key={section.id}
+            id={section.id}
+            ref={(node) => {
+              sectionRefs.current[section.id] = node;
+            }}
+            className={`tile work-area ${tone}${reverse ? " work-area--reverse" : ""}`}
+            aria-labelledby={`${section.id}-title`}
+          >
+            <div className="tile-inner tile-inner--wide work-area__grid">
+              <div className="work-area__copy">
+                <p className="eyebrow">{section.index}</p>
+                <h2 id={`${section.id}-title`} className="type-display-lg">
+                  {section.title}
+                </h2>
+                <p className="work-area__text">{section.description}</p>
+                <button
+                  type="button"
+                  className="link-arrow work-area__open"
+                  onClick={() => openGallery(section)}
+                >
+                  Ver galeria ({count}) <ChevronRightIcon />
+                </button>
+              </div>
+
+              <div className="work-area__media">
+                <button
+                  type="button"
+                  className="work-area__photo"
+                  onClick={() => openGallery(section)}
+                  aria-label={`Abrir galeria de ${section.title} (${count} fotografias)`}
+                >
+                  <img
+                    src={cover.src}
+                    alt={cover.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })}
 
       {activeGallery ? (
         <GalleryModal
-          gallery={activeGallery}
+          title={activeGallery.title}
+          images={activeGallery.gallery}
           index={galleryIndex}
-          onClose={() => setActiveModal(null)}
-          onPrevious={() =>
-            setGalleryIndex(
-              (current) =>
-                (current - 1 + activeGallery.images.length) % activeGallery.images.length,
-            )
-          }
-          onNext={() =>
-            setGalleryIndex((current) => (current + 1) % activeGallery.images.length)
-          }
-          onSelect={setGalleryIndex}
+          setIndex={setGalleryIndex}
+          onClose={() => setActiveId(null)}
         />
       ) : null}
     </>

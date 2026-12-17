@@ -1,27 +1,28 @@
-.not-found-page {
-  min-height: 100vh;
+.not-found {
   display: grid;
   place-items: center;
-  padding: 2rem 1rem;
-  background: radial-gradient(circle at top, #fff1e8 0%, #f5f3f0 55%, #ece8e2 100%);
+  min-height: 60vh;
+  padding: 80px 24px;
+  background: var(--color-canvas-parchment);
 }
 
-.not-found-page__card {
-  max-width: 620px;
-  padding: 2rem;
-  border-radius: 28px;
-  background: var(--brand-white);
-  box-shadow: var(--shadow-soft);
+.not-found__copy {
+  max-width: 640px;
+  text-align: center;
 }
 
-.not-found-page__card h1 {
-  margin: 0 0 0.75rem;
-  font-family: "Advent Pro", sans-serif;
-  font-size: clamp(2rem, 4.5vw, 3.2rem);
+.not-found__copy .eyebrow {
+  color: var(--color-primary);
 }
 
-.not-found-page__card p:last-of-type {
-  margin-bottom: 1.5rem;
-  color: var(--text-muted);
-  line-height: 1.7;
+.not-found__text {
+  max-width: 46ch;
+  margin: 16px auto 28px;
+  color: var(--color-ink-muted-48);
+}
+
+@media (max-width: 640px) {
+  .not-found {
+    padding: 48px 20px;
+  }
 }
